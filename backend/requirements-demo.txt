@@ -1,0 +1,15 @@
+# BidBrain Magic Demo - 最小依赖
+
+# Web框架
+fastapi==0.109.0
+uvicorn[standard]==0.27.0
+
+# 数据验证
+pydantic==2.5.3
+
+# （演示版本不需要数据库和OpenAI）
+# 生产环境取消以下注释：
+# openai==1.10.0
+# sqlalchemy==2.0.25
+# asyncpg==0.29.0
+# sentence-transformers==2.3.1

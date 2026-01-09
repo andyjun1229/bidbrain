@@ -1,0 +1,2012 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BidBrain - 智能商机发现平台</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,100..900;1,9..144,100..900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Professional Dark Theme */
+            --bg-primary: #0a0a0b;
+            --bg-secondary: #141416;
+            --bg-card: #1a1a1d;
+            --bg-hover: #222225;
+
+            /* Typography Colors */
+            --text-primary: #f4f4f5;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+
+            /* Accent Colors */
+            --accent-amber: #f59e0b;
+            --accent-cyan: #06b6d4;
+            --accent-emerald: #10b981;
+            --accent-rose: #f43f5e;
+
+            /* Data Visualization Colors */
+            --data-high: #f59e0b;
+            --data-medium: #06b6d4;
+            --data-low: #71717a;
+
+            /* Borders */
+            --border-subtle: rgba(255, 255, 255, 0.06);
+            --border-medium: rgba(255, 255, 255, 0.1);
+
+            /* Spacing */
+            --space-xs: 0.25rem;
+            --space-sm: 0.5rem;
+            --space-md: 1rem;
+            --space-lg: 1.5rem;
+            --space-xl: 2rem;
+            --space-2xl: 3rem;
+
+            /* Transitions */
+            --transition-fast: 150ms ease;
+            --transition-base: 250ms ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Global Navigation */
+        .global-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            background: rgba(10, 10, 11, 0.9);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border-subtle);
+            padding: var(--space-md) var(--space-xl);
+            animation: slideDown 0.6s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .nav-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .logo {
+            font-family: 'Fraunces', serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, var(--accent-amber), var(--accent-cyan));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: var(--space-lg);
+            list-style: none;
+        }
+
+        .nav-link {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            padding: var(--space-sm) var(--space-md);
+            border-radius: 6px;
+            transition: all var(--transition-base);
+            position: relative;
+        }
+
+        .nav-link:hover {
+            color: var(--text-primary);
+            background: var(--bg-hover);
+        }
+
+        .nav-link.active {
+            color: var(--text-primary);
+        }
+
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 2px;
+            background: var(--accent-amber);
+            border-radius: 2px;
+        }
+
+        .nav-actions {
+            display: flex;
+            gap: var(--space-md);
+            align-items: center;
+        }
+
+        .notification-badge {
+            position: relative;
+            width: 40px;
+            height: 40px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all var(--transition-base);
+        }
+
+        .notification-badge:hover {
+            background: var(--bg-hover);
+        }
+
+        .notification-count {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            background: var(--accent-rose);
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 700;
+            padding: 2px 5px;
+            border-radius: 10px;
+            min-width: 16px;
+            text-align: center;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-amber));
+            border-radius: 10px;
+            cursor: pointer;
+            transition: transform var(--transition-base);
+        }
+
+        .user-avatar:hover {
+            transform: scale(1.05);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-top: 80px;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* Page Container */
+        .page {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: var(--space-2xl) var(--space-xl);
+        }
+
+        /* Homepage */
+        .hero-section {
+            text-align: center;
+            padding: var(--space-2xl) 0;
+            animation: slideUp 0.8s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero-title {
+            font-family: 'Fraunces', serif;
+            font-size: 3.5rem;
+            font-weight: 700;
+            line-height: 1.1;
+            margin-bottom: var(--space-lg);
+        }
+
+        .hero-title-accent {
+            background: linear-gradient(135deg, var(--accent-amber), var(--accent-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin: 0 auto var(--space-2xl);
+        }
+
+        /* Smart Search */
+        .smart-search-container {
+            max-width: 700px;
+            margin: 0 auto var(--space-2xl);
+        }
+
+        .search-box {
+            position: relative;
+            background: var(--bg-card);
+            border: 1px solid var(--border-medium);
+            border-radius: 16px;
+            padding: var(--space-lg);
+            transition: all var(--transition-base);
+            animation: searchPulse 2s ease infinite;
+        }
+
+        @keyframes searchPulse {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(245, 158, 11, 0);
+            }
+            50% {
+                box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.1);
+            }
+        }
+
+        .search-input {
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+            outline: none;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .search-input::placeholder {
+            color: var(--text-muted);
+        }
+
+        .search-actions {
+            display: flex;
+            gap: var(--space-md);
+            margin-top: var(--space-md);
+        }
+
+        .search-btn {
+            background: linear-gradient(135deg, var(--accent-amber), #d97706);
+            color: white;
+            border: none;
+            padding: var(--space-sm) var(--space-lg);
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-base);
+            font-size: 0.95rem;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
+        }
+
+        .voice-btn {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            border: 1px solid var(--border-subtle);
+            padding: var(--space-sm) var(--space-md);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all var(--transition-base);
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .voice-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        /* AI Understanding Display */
+        .ai-understanding {
+            display: none;
+            background: rgba(6, 182, 212, 0.1);
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            border-radius: 12px;
+            padding: var(--space-md);
+            margin-top: var(--space-lg);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .ai-understanding.show {
+            display: block;
+        }
+
+        .ai-understanding-label {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            color: var(--accent-cyan);
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: var(--space-sm);
+        }
+
+        .ai-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-sm);
+        }
+
+        .ai-tag {
+            background: rgba(6, 182, 212, 0.2);
+            color: var(--accent-cyan);
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+
+        /* Dashboard Grid */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr;
+            gap: var(--space-lg);
+            margin-top: var(--space-2xl);
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 16px;
+            overflow: hidden;
+            transition: all var(--transition-base);
+            animation: fadeIn 0.6s ease backwards;
+        }
+
+        .card:nth-child(1) { animation-delay: 0.1s; }
+        .card:nth-child(2) { animation-delay: 0.2s; }
+        .card:nth-child(3) { animation-delay: 0.3s; }
+
+        .card:hover {
+            border-color: var(--border-medium);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            padding: var(--space-lg);
+            border-bottom: 1px solid var(--border-subtle);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-family: 'Fraunces', serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .card-icon {
+            font-size: 1.2rem;
+        }
+
+        .card-badge {
+            background: var(--bg-secondary);
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .card-body {
+            padding: var(--space-lg);
+        }
+
+        /* Opportunity Cards */
+        .opportunity-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: var(--space-md);
+            margin-bottom: var(--space-md);
+            transition: all var(--transition-base);
+            cursor: pointer;
+        }
+
+        .opportunity-card:hover {
+            border-color: var(--border-medium);
+            background: var(--bg-hover);
+        }
+
+        .opportunity-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            margin-bottom: var(--space-sm);
+        }
+
+        .opportunity-title {
+            font-weight: 600;
+            font-size: 0.95rem;
+            color: var(--text-primary);
+            margin-bottom: var(--space-xs);
+        }
+
+        .match-score {
+            display: flex;
+            align-items: center;
+            gap: var(--space-xs);
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--accent-amber);
+            padding: var(--space-xs) var(--space-sm);
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .opportunity-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-md);
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .opportunity-actions {
+            display: flex;
+            gap: var(--space-sm);
+            margin-top: var(--space-md);
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: var(--space-sm);
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-base);
+            border: 1px solid var(--border-subtle);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+        }
+
+        .action-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .action-btn.primary {
+            background: var(--accent-cyan);
+            color: var(--bg-primary);
+            border-color: var(--accent-cyan);
+        }
+
+        .action-btn.primary:hover {
+            background: #0891b2;
+        }
+
+        /* Urgent Deadline Card */
+        .deadline-card {
+            display: flex;
+            align-items: center;
+            gap: var(--space-md);
+            padding: var(--space-md);
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            margin-bottom: var(--space-md);
+        }
+
+        .deadline-indicator {
+            width: 4px;
+            height: 40px;
+            background: var(--accent-rose);
+            border-radius: 2px;
+        }
+
+        .deadline-content {
+            flex: 1;
+        }
+
+        .deadline-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+
+        .deadline-time {
+            font-size: 0.8rem;
+            color: var(--accent-rose);
+        }
+
+        /* Trend Mini Chart */
+        .trend-chart {
+            height: 120px;
+            display: flex;
+            align-items: flex-end;
+            gap: 8px;
+            padding: var(--space-md) 0;
+        }
+
+        .trend-bar {
+            flex: 1;
+            background: linear-gradient(to top, var(--accent-cyan), rgba(6, 182, 212, 0.3));
+            border-radius: 4px 4px 0 0;
+            transition: all var(--transition-base);
+            cursor: pointer;
+        }
+
+        .trend-bar:hover {
+            opacity: 0.8;
+            transform: scaleY(1.05);
+        }
+
+        .trend-stats {
+            display: flex;
+            justify-content: space-between;
+            padding-top: var(--space-md);
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .trend-stat {
+            text-align: center;
+        }
+
+        .trend-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--accent-emerald);
+        }
+
+        .trend-label {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: var(--space-md);
+            margin-top: var(--space-xl);
+        }
+
+        .quick-action {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: var(--space-lg);
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition-base);
+        }
+
+        .quick-action:hover {
+            background: var(--bg-hover);
+            border-color: var(--border-medium);
+        }
+
+        .quick-action-icon {
+            font-size: 2rem;
+            margin-bottom: var(--space-sm);
+        }
+
+        .quick-action-label {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        /* Opportunity Pool Page */
+        .pool-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-xl);
+        }
+
+        .toolbar-left {
+            display: flex;
+            gap: var(--space-md);
+        }
+
+        .toolbar-btn {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+            padding: var(--space-sm) var(--space-md);
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition-base);
+        }
+
+        .toolbar-btn:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .view-toggle {
+            display: flex;
+            gap: var(--space-xs);
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 4px;
+        }
+
+        .view-btn {
+            padding: var(--space-xs) var(--space-md);
+            border-radius: 6px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-base);
+        }
+
+        .view-btn.active {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        /* Kanban Board */
+        .kanban-board {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: var(--space-lg);
+            overflow-x: auto;
+        }
+
+        @media (max-width: 1200px) {
+            .kanban-board {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .kanban-board {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .kanban-column {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: var(--space-md);
+            min-height: 400px;
+        }
+
+        .kanban-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-md);
+            padding-bottom: var(--space-md);
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .kanban-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .kanban-count {
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        .kanban-cards {
+            display: flex;
+            flex-direction: column;
+            gap: var(--space-sm);
+        }
+
+        .kanban-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: var(--space-md);
+            cursor: grab;
+            transition: all var(--transition-base);
+        }
+
+        .kanban-card:hover {
+            border-color: var(--border-medium);
+            transform: translateY(-2px);
+        }
+
+        .kanban-card-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: var(--space-sm);
+        }
+
+        .kanban-card-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: var(--space-sm);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .kanban-card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: var(--space-sm);
+            padding-top: var(--space-sm);
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .kanban-card-assignee {
+            width: 24px;
+            height: 24px;
+            background: linear-gradient(135deg, var(--accent-amber), var(--accent-cyan));
+            border-radius: 6px;
+        }
+
+        .kanban-card-days {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        /* Insights Page */
+        .insights-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-xl);
+        }
+
+        .insights-title {
+            font-family: 'Fraunces', serif;
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .time-selector {
+            display: flex;
+            gap: var(--space-sm);
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 4px;
+        }
+
+        .time-btn {
+            padding: var(--space-sm) var(--space-lg);
+            border-radius: 8px;
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all var(--transition-base);
+            font-weight: 500;
+        }
+
+        .time-btn.active {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: var(--space-lg);
+            margin-bottom: var(--space-xl);
+        }
+
+        @media (max-width: 1024px) {
+            .metrics-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .metrics-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .metric-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: var(--space-lg);
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: var(--space-xs);
+        }
+
+        .metric-label {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-bottom: var(--space-sm);
+        }
+
+        .metric-change {
+            display: inline-flex;
+            align-items: center;
+            gap: var(--space-xs);
+            font-size: 0.8rem;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .metric-change.positive {
+            background: rgba(16, 185, 129, 0.15);
+            color: var(--accent-emerald);
+        }
+
+        .metric-change.negative {
+            background: rgba(244, 63, 94, 0.15);
+            color: var(--accent-rose);
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: var(--space-lg);
+        }
+
+        @media (max-width: 1024px) {
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: var(--space-lg);
+        }
+
+        .chart-title {
+            font-weight: 600;
+            margin-bottom: var(--space-lg);
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .chart-placeholder {
+            height: 200px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Competitor List */
+        .competitor-list {
+            margin-top: var(--space-lg);
+        }
+
+        .competitor-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: var(--space-md);
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            margin-bottom: var(--space-sm);
+        }
+
+        .competitor-info {
+            flex: 1;
+        }
+
+        .competitor-name {
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .competitor-stats {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .competitor-wins {
+            text-align: right;
+        }
+
+        .wins-count {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--accent-amber);
+        }
+
+        .wins-label {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+        }
+
+        /* Search Results */
+        .search-results {
+            display: none;
+            margin-top: var(--space-xl);
+        }
+
+        .search-results.show {
+            display: block;
+        }
+
+        .results-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: var(--space-lg);
+        }
+
+        .results-count {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: var(--space-2xl);
+            color: var(--text-muted);
+        }
+
+        .empty-state-icon {
+            font-size: 3rem;
+            margin-bottom: var(--space-md);
+            opacity: 0.5;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+
+            .hero-title {
+                font-size: 2rem;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .search-actions {
+                flex-direction: column;
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--border-medium);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--border-medium);
+        }
+    </style>
+</head>
+<body>
+    <!-- Global Navigation -->
+    <nav class="global-nav">
+        <div class="nav-content">
+            <div class="logo">
+                <div class="logo-icon">🧠</div>
+                <span>BidBrain</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="#" class="nav-link active" data-page="home">🏠 首页</a></li>
+                <li><a href="#" class="nav-link" data-page="discover">🔍 发现</a></li>
+                <li><a href="#" class="nav-link" data-page="pool">📋 机会池</a></li>
+                <li><a href="#" class="nav-link" data-page="team">👥 团队</a></li>
+                <li><a href="#" class="nav-link" data-page="insights">📊 洞察</a></li>
+            </ul>
+            <div class="nav-actions">
+                <div class="notification-badge">
+                    <span>🔔</span>
+                    <span class="notification-count">3</span>
+                </div>
+                <div class="user-avatar"></div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Home Page -->
+        <div class="page active" id="page-home">
+            <div class="container">
+                <!-- Hero Section -->
+                <section class="hero-section">
+                    <h1 class="hero-title">
+                        发现<span class="hero-title-accent">智能商机</span><br>
+                        让机会主动找到你
+                    </h1>
+                    <p class="hero-subtitle">
+                        AI驱动的商机发现平台，理解你的业务需求，精准推送匹配机会
+                    </p>
+
+                    <!-- Smart Search -->
+                    <div class="smart-search-container">
+                        <div class="search-box">
+                            <input
+                                type="text"
+                                class="search-input"
+                                id="search-input"
+                                placeholder="用自然语言描述你想找的商机，例如：北京地区智慧城市项目，预算500万左右..."
+                            >
+                            <div class="search-actions">
+                                <button class="search-btn" onclick="performSearch()">
+                                    🔍 智能搜索
+                                </button>
+                                <button class="voice-btn">
+                                    🎤 语音输入
+                                </button>
+                            </div>
+                            <div class="ai-understanding" id="ai-understanding">
+                                <div class="ai-understanding-label">
+                                    💡 AI理解
+                                </div>
+                                <div class="ai-tags" id="ai-tags">
+                                    <!-- Dynamic tags will be inserted here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Dashboard Grid -->
+                <div class="dashboard-grid">
+                    <!-- Today's Recommendations -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <span class="card-icon">📌</span>
+                                今日推荐
+                            </div>
+                            <span class="card-badge">AI匹配</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="opportunity-card">
+                                <div class="opportunity-header">
+                                    <div class="opportunity-title">北京市智慧城市建设项目（二期）</div>
+                                    <div class="match-score">
+                                        <span>🎯</span>
+                                        <span>98%</span>
+                                    </div>
+                                </div>
+                                <div class="opportunity-meta">
+                                    <span class="meta-item">📍 北京</span>
+                                    <span class="meta-item">💰 500万</span>
+                                    <span class="meta-item">🏢 政府采购</span>
+                                    <span class="meta-item">⏰ 20天后截止</span>
+                                </div>
+                                <div class="opportunity-actions">
+                                    <button class="action-btn primary">加入机会池</button>
+                                    <button class="action-btn">查看详情</button>
+                                </div>
+                            </div>
+
+                            <div class="opportunity-card">
+                                <div class="opportunity-header">
+                                    <div class="opportunity-title">上海医疗信息化升级项目</div>
+                                    <div class="match-score">
+                                        <span>🎯</span>
+                                        <span>92%</span>
+                                    </div>
+                                </div>
+                                <div class="opportunity-meta">
+                                    <span class="meta-item">📍 上海</span>
+                                    <span class="meta-item">💰 280万</span>
+                                    <span class="meta-item">🏢 公立医院</span>
+                                    <span class="meta-item">⏰ 15天后截止</span>
+                                </div>
+                                <div class="opportunity-actions">
+                                    <button class="action-btn primary">加入机会池</button>
+                                    <button class="action-btn">查看详情</button>
+                                </div>
+                            </div>
+
+                            <div class="opportunity-card">
+                                <div class="opportunity-header">
+                                    <div class="opportunity-title">广东省智慧交通系统采购</div>
+                                    <div class="match-score">
+                                        <span>🎯</span>
+                                        <span>87%</span>
+                                    </div>
+                                </div>
+                                <div class="opportunity-meta">
+                                    <span class="meta-item">📍 广东</span>
+                                    <span class="meta-item">💰 350万</span>
+                                    <span class="meta-item">🏢 省级交通</span>
+                                    <span class="meta-item">⏰ 25天后截止</span>
+                                </div>
+                                <div class="opportunity-actions">
+                                    <button class="action-btn primary">加入机会池</button>
+                                    <button class="action-btn">查看详情</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Urgent Deadlines -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <span class="card-icon">⏰</span>
+                                即将截止
+                            </div>
+                            <span class="card-badge">3个项目</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="deadline-card">
+                                <div class="deadline-indicator"></div>
+                                <div class="deadline-content">
+                                    <div class="deadline-title">广东绿化工程项目</div>
+                                    <div class="deadline-time">明天截止</div>
+                                </div>
+                            </div>
+
+                            <div class="deadline-card">
+                                <div class="deadline-indicator"></div>
+                                <div class="deadline-content">
+                                    <div class="deadline-title">江苏安防监控系统</div>
+                                    <div class="deadline-time">3天后截止</div>
+                                </div>
+                            </div>
+
+                            <div class="deadline-card">
+                                <div class="deadline-indicator"></div>
+                                <div class="deadline-content">
+                                    <div class="deadline-title">浙江数字化办公平台</div>
+                                    <div class="deadline-time">5天后截止</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Weekly Trends -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">
+                                <span class="card-icon">📈</span>
+                                周趋势
+                            </div>
+                            <span class="card-badge">本周</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="trend-chart">
+                                <div class="trend-bar" style="height: 40%"></div>
+                                <div class="trend-bar" style="height: 55%"></div>
+                                <div class="trend-bar" style="height: 45%"></div>
+                                <div class="trend-bar" style="height: 70%"></div>
+                                <div class="trend-bar" style="height: 60%"></div>
+                                <div class="trend-bar" style="height: 85%"></div>
+                                <div class="trend-bar" style="height: 75%"></div>
+                            </div>
+                            <div class="trend-stats">
+                                <div class="trend-stat">
+                                    <div class="trend-value">+20%</div>
+                                    <div class="trend-label">智慧城市</div>
+                                </div>
+                                <div class="trend-stat">
+                                    <div class="trend-value">42</div>
+                                    <div class="trend-label">本周发现</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <div class="quick-action" onclick="navigateTo('pool')">
+                        <div class="quick-action-icon">📋</div>
+                        <div class="quick-action-label">我的机会池</div>
+                    </div>
+                    <div class="quick-action">
+                        <div class="quick-action-icon">👥</div>
+                        <div class="quick-action-label">团队动态</div>
+                    </div>
+                    <div class="quick-action" onclick="navigateTo('insights')">
+                        <div class="quick-action-icon">📊</div>
+                        <div class="quick-action-label">数据洞察</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Discover Page -->
+        <div class="page" id="page-discover">
+            <div class="container">
+                <!-- Search Section -->
+                <section class="hero-section">
+                    <h1 class="hero-title">
+                        智能发现<span class="hero-title-accent">商机</span>
+                    </h1>
+                    <p class="hero-subtitle">
+                        用自然语言描述你的需求，AI帮你找到最匹配的机会
+                    </p>
+
+                    <div class="smart-search-container">
+                        <div class="search-box">
+                            <input
+                                type="text"
+                                class="search-input"
+                                id="discover-search-input"
+                                placeholder="例如：我想找华东地区医疗信息化相关的项目，预算100-300万..."
+                            >
+                            <div class="search-actions">
+                                <button class="search-btn" onclick="performDiscoverSearch()">
+                                    🔍 搜索商机
+                                </button>
+                                <button class="voice-btn">
+                                    🎤 语音输入
+                                </button>
+                            </div>
+                            <div class="ai-understanding" id="discover-ai-understanding">
+                                <div class="ai-understanding-label">
+                                    💡 AI理解
+                                </div>
+                                <div class="ai-tags" id="discover-ai-tags">
+                                    <!-- Dynamic tags will be inserted here -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Search Results -->
+                <div class="search-results" id="search-results">
+                    <div class="results-header">
+                        <h2>搜索结果</h2>
+                        <span class="results-count" id="results-count">找到 0 个匹配商机</span>
+                    </div>
+
+                    <div class="dashboard-grid">
+                        <div class="card" style="grid-column: 1 / -1;">
+                            <div class="card-body" id="search-results-container">
+                                <div class="empty-state">
+                                    <div class="empty-state-icon">🔍</div>
+                                    <h3>输入搜索内容</h3>
+                                    <p>用自然语言描述你想找的商机</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Opportunity Pool Page -->
+        <div class="page" id="page-pool">
+            <div class="container">
+                <h1 class="hero-title">机会池</h1>
+
+                <!-- Toolbar -->
+                <div class="pool-toolbar">
+                    <div class="toolbar-left">
+                        <button class="toolbar-btn">
+                            <span>➕</span>
+                            <span>从搜索添加</span>
+                        </button>
+                        <button class="toolbar-btn">
+                            <span>📤</span>
+                            <span>批量导入</span>
+                        </button>
+                        <button class="toolbar-btn">
+                            <span>📥</span>
+                            <span>导出数据</span>
+                        </button>
+                    </div>
+                    <div class="view-toggle">
+                        <button class="view-btn active">📋 看板</button>
+                        <button class="view-btn">📄 列表</button>
+                        <button class="view-btn">📅 日历</button>
+                    </div>
+                </div>
+
+                <!-- Kanban Board -->
+                <div class="kanban-board">
+                    <div class="kanban-column">
+                        <div class="kanban-header">
+                            <div class="kanban-title">
+                                <span>🆕</span>
+                                新增
+                            </div>
+                            <span class="kanban-count">5</span>
+                        </div>
+                        <div class="kanban-cards">
+                            <div class="kanban-card">
+                                <div class="kanban-card-title">北京智慧城市项目</div>
+                                <div class="kanban-card-meta">
+                                    <span>📍 北京</span>
+                                    <span>💰 500万</span>
+                                </div>
+                                <div class="kanban-card-footer">
+                                    <div class="kanban-card-assignee"></div>
+                                    <div class="kanban-card-days">20天</div>
+                                </div>
+                            </div>
+                            <div class="kanban-card">
+                                <div class="kanban-card-title">上海医疗信息化</div>
+                                <div class="kanban-card-meta">
+                                    <span>📍 上海</span>
+                                    <span>💰 280万</span>
+                                </div>
+                                <div class="kanban-card-footer">
+                                    <div class="kanban-card-assignee"></div>
+                                    <div class="kanban-card-days">15天</div>
+                                </div>
+                            </div>
+                            <div class="kanban-card">
+                                <div class="kanban-card-title">广东智慧交通</div>
+                                <div class="kanban-card-meta">
+                                    <span>📍 广东</span>
+                                    <span>💰 350万</span>
+                                </div>
+                                <div class="kanban-card-footer">
+                                    <div class="kanban-card-assignee"></div>
+                                    <div class="kanban-card-days">25天</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="kanban-column">
+                        <div class="kanban-header">
+                            <div class="kanban-title">
+                                <span>🔍</span>
+                                评估
+                            </div>
+                            <span class="kanban-count">3</span>
+                        </div>
+                        <div class="kanban-cards">
+                            <div class="kanban-card">
+                                <div class="kanban-card-title">江苏安防系统</div>
+                                <div class="kanban-card-meta">
+                                    <span>📍 江苏</span>
+                                    <span>💰 200万</span>
+                                </div>
+                                <div class="kanban-card-footer">
+                                    <div class="kanban-card-assignee"></div>
+                                    <div class="kanban-card-days">3天</div>
+                                </div>
+                            </div>
+                            <div class="kanban-card">
+                                <div class="kanban-card-title">浙江数字化办公</div>
+                                <div class="kanban-card-meta">
+                                    <span>📍 浙江</span>
+                                    <span>💰 150万</span>
+                                </div>
+                                <div class="kanban-card-footer">
+                                    <div class="kanban-card-assignee"></div>
+                                    <div class="kanban-card-days">5天</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="kanban-column">
+                        <div class="kanban-header">
+                            <div class="kanban-title">
+                                <span>📞</span>
+                                跟进
+                            </div>
+                            <span class="kanban-count">7</span>
+                        </div>
+                        <div class="kanban-cards">
+                            <div class="kanban-card">
+                                <div class="kanban-card-title">深圳智慧社区</div>
+                                <div class="kanban-card-meta">
+                                    <span>📍 深圳</span>
+                                    <span>💰 180万</span>
+                                </div>
+                                <div class="kanban-card-footer">
+                                    <div class="kanban-card-assignee"></div>
+                                    <div class="kanban-card-days">12天</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="kanban-column">
+                        <div class="kanban-header">
+                            <div class="kanban-title">
+                                <span>📝</span>
+                                投标
+                            </div>
+                            <span class="kanban-count">2</span>
+                        </div>
+                        <div class="kanban-cards">
+                            <div class="kanban-card">
+                                <div class="kanban-card-title">成都数据中心</div>
+                                <div class="kanban-card-meta">
+                                    <span>📍 成都</span>
+                                    <span>💰 600万</span>
+                                </div>
+                                <div class="kanban-card-footer">
+                                    <div class="kanban-card-assignee"></div>
+                                    <div class="kanban-card-days">8天</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="kanban-column">
+                        <div class="kanban-header">
+                            <div class="kanban-title">
+                                <span>✅</span>
+                                完成
+                            </div>
+                            <span class="kanban-count">10</span>
+                        </div>
+                        <div class="kanban-cards">
+                            <div class="kanban-card">
+                                <div class="kanban-card-title">南京智慧教育</div>
+                                <div class="kanban-card-meta">
+                                    <span>📍 南京</span>
+                                    <span>💰 320万</span>
+                                </div>
+                                <div class="kanban-card-footer">
+                                    <div class="kanban-card-assignee"></div>
+                                    <div class="kanban-card-days">已完成</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Page -->
+        <div class="page" id="page-team">
+            <div class="container">
+                <div class="empty-state">
+                    <div class="empty-state-icon">👥</div>
+                    <h2>团队协作</h2>
+                    <p>团队空间开发中...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Insights Page -->
+        <div class="page" id="page-insights">
+            <div class="container">
+                <div class="insights-header">
+                    <h1 class="insights-title">数据洞察</h1>
+                    <div class="time-selector">
+                        <button class="time-btn">本周</button>
+                        <button class="time-btn active">本月</button>
+                        <button class="time-btn">本季度</button>
+                    </div>
+                </div>
+
+                <!-- Metrics Grid -->
+                <div class="metrics-grid">
+                    <div class="metric-card">
+                        <div class="metric-value">42</div>
+                        <div class="metric-label">本周发现</div>
+                        <div class="metric-change positive">
+                            <span>↑</span>
+                            <span>12%</span>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">15</div>
+                        <div class="metric-label">机会池</div>
+                        <div class="metric-change positive">
+                            <span>↑</span>
+                            <span>3</span>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">23%</div>
+                        <div class="metric-label">转化率</div>
+                        <div class="metric-change positive">
+                            <span>↑</span>
+                            <span>5%</span>
+                        </div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="metric-value">8</div>
+                        <div class="metric-label">本周投标</div>
+                        <div class="metric-change negative">
+                            <span>↓</span>
+                            <span>2</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts Grid -->
+                <div class="charts-grid">
+                    <div class="chart-card">
+                        <div class="chart-title">📈 行业趋势</div>
+                        <div class="chart-placeholder">
+                            趋势图表（可在此集成 ECharts）
+                        </div>
+                    </div>
+                    <div class="chart-card">
+                        <div class="chart-title">📍 地区分布</div>
+                        <div class="chart-placeholder">
+                            热力地图（可在此集成地图组件）
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Competitor Analysis -->
+                <div class="card" style="margin-top: var(--space-xl);">
+                    <div class="card-header">
+                        <div class="card-title">
+                            <span class="card-icon">🎯</span>
+                            竞争对手分析
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="competitor-list">
+                            <div class="competitor-item">
+                                <div class="competitor-info">
+                                    <div class="competitor-name">ABC科技有限公司</div>
+                                    <div class="competitor-stats">活跃地区：北京、上海 | 主要行业：智慧城市</div>
+                                </div>
+                                <div class="competitor-wins">
+                                    <div class="wins-count">8</div>
+                                    <div class="wins-label">中标次数</div>
+                                </div>
+                            </div>
+                            <div class="competitor-item">
+                                <div class="competitor-info">
+                                    <div class="competitor-name">XYZ集团股份有限公司</div>
+                                    <div class="competitor-stats">活跃地区：广东、江苏 | 主要行业：医疗信息化</div>
+                                </div>
+                                <div class="competitor-wins">
+                                    <div class="wins-count">5</div>
+                                    <div class="wins-label">中标次数</div>
+                                </div>
+                            </div>
+                            <div class="competitor-item">
+                                <div class="competitor-info">
+                                    <div class="competitor-name">智慧网络科技有限公司</div>
+                                    <div class="competitor-stats">活跃地区：浙江、福建 | 主要行业：政务信息化</div>
+                                </div>
+                                <div class="competitor-wins">
+                                    <div class="wins-count">3</div>
+                                    <div class="wins-label">中标次数</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // ==================== API 配置 ====================
+        const API_BASE_URL = 'http://localhost:8000/api';
+
+        // ==================== API 调用 ====================
+        async function searchOpportunities(query, page = 1, pageSize = 10) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/search`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        query: query,
+                        page: page,
+                        page_size: pageSize
+                    })
+                });
+
+                if (!response.ok) {
+                    throw new Error('搜索请求失败');
+                }
+
+                return await response.json();
+            } catch (error) {
+                console.error('搜索错误:', error);
+                // 返回模拟数据（用于演示）
+                return {
+                    total: 0,
+                    page: 1,
+                    page_size: 10,
+                    ai_understanding: {
+                        regions: [],
+                        industries: [],
+                        budget_range: null,
+                        purchaser_types: [],
+                        keywords: [],
+                        confidence: 0
+                    },
+                    results: [],
+                    query_time_ms: 0
+                };
+            }
+        }
+
+        // ==================== 显示AI理解 ====================
+        function showAIUnderstanding(aiUnderstanding, containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            const tags = [];
+
+            if (aiUnderstanding.regions && aiUnderstanding.regions.length > 0) {
+                tags.push({ key: '地区', value: aiUnderstanding.regions.join('、') });
+            }
+            if (aiUnderstanding.industries && aiUnderstanding.industries.length > 0) {
+                tags.push({ key: '行业', value: aiUnderstanding.industries.join('、') });
+            }
+            if (aiUnderstanding.budget_range) {
+                const min = (aiUnderstanding.budget_range.min / 10000).toFixed(0);
+                const max = (aiUnderstanding.budget_range.max / 10000).toFixed(0);
+                tags.push({ key: '预算', value: `${min}-${max}万` });
+            }
+            if (aiUnderstanding.purchaser_types && aiUnderstanding.purchaser_types.length > 0) {
+                tags.push({ key: '采购方', value: aiUnderstanding.purchaser_types.join('、') });
+            }
+
+            if (tags.length > 0) {
+                container.innerHTML = tags.map(tag =>
+                    `<span class="ai-tag">${tag.key}：${tag.value}</span>`
+                ).join('');
+                container.parentElement.classList.add('show');
+            } else {
+                container.parentElement.classList.remove('show');
+            }
+        }
+
+        // ==================== 显示搜索结果 ====================
+        function showSearchResults(results, containerId) {
+            const container = document.getElementById(containerId);
+            if (!container) return;
+
+            if (results.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-state-icon">🔍</div>
+                        <h3>没有找到匹配的商机</h3>
+                        <p>尝试调整搜索关键词</p>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = results.map(result => {
+                const opp = result.opportunity;
+                const scorePercent = Math.round(result.score * 100);
+                const budget = (opp.budget / 10000).toFixed(0);
+
+                return `
+                    <div class="opportunity-card">
+                        <div class="opportunity-header">
+                            <div class="opportunity-title">${opp.title}</div>
+                            <div class="match-score">
+                                <span>🎯</span>
+                                <span>${scorePercent}%</span>
+                            </div>
+                        </div>
+                        <div class="opportunity-meta">
+                            <span class="meta-item">📍 ${opp.region}</span>
+                            <span class="meta-item">💰 ${budget}万</span>
+                            <span class="meta-item">🏢 ${opp.purchaser_type}</span>
+                            <span class="meta-item">⏰ ${opp.deadline} 截止</span>
+                        </div>
+                        <div class="opportunity-actions">
+                            <button class="action-btn primary" onclick="alert('已加入机会池')">加入机会池</button>
+                            <button class="action-btn" onclick="alert('查看详情：${opp.title}')">查看详情</button>
+                            <button class="action-btn" onclick="alert('推荐理由：${result.reason}')">为什么推荐</button>
+                        </div>
+                        <div style="margin-top: 8px; font-size: 0.8rem; color: var(--accent-cyan);">
+                            💡 ${result.reason}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Page Navigation
+        function navigateTo(pageId) {
+            // Update nav links
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+                if (link.dataset.page === pageId) {
+                    link.classList.add('active');
+                }
+            });
+
+            // Update pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById('page-' + pageId).classList.add('active');
+
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Nav link click handlers
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                navigateTo(link.dataset.page);
+            });
+        });
+
+        // Smart Search - Home Page
+        const searchInput = document.getElementById('search-input');
+        const aiUnderstanding = document.getElementById('ai-understanding');
+        const aiTags = document.getElementById('ai-tags');
+
+        searchInput.addEventListener('input', (e) => {
+            const value = e.target.value;
+            if (value.length > 10) {
+                // Simulate AI understanding
+                const tags = parseSearchQuery(value);
+                aiTags.innerHTML = tags.map(tag =>
+                    `<span class="ai-tag">${tag.key}：${tag.value}</span>`
+                ).join('');
+                aiUnderstanding.classList.add('show');
+            } else {
+                aiUnderstanding.classList.remove('show');
+            }
+        });
+
+        function parseSearchQuery(query) {
+            const tags = [];
+            if (query.includes('北京')) tags.push({ key: '地区', value: '北京' });
+            if (query.includes('上海')) tags.push({ key: '地区', value: '上海' });
+            if (query.includes('智慧城市')) tags.push({ key: '行业', value: '智慧城市' });
+            if (query.includes('医疗')) tags.push({ key: '行业', value: '医疗信息化' });
+            if (query.includes('500万')) tags.push({ key: '预算', value: '500万' });
+            if (query.includes('政府')) tags.push({ key: '采购方', value: '政府' });
+            return tags;
+        }
+
+        async function performSearch() {
+            const query = searchInput.value;
+            if (query.length < 5) {
+                alert('请输入更详细的搜索描述');
+                return;
+            }
+
+            // 显示加载状态
+            const searchBtn = document.querySelector('.search-btn');
+            const originalText = searchBtn.textContent;
+            searchBtn.textContent = '🔍 搜索中...';
+            searchBtn.disabled = true;
+
+            try {
+                // 调用API搜索
+                const response = await searchOpportunities(query);
+
+                // 显示AI理解
+                showAIUnderstanding(response.ai_understanding, 'ai-tags');
+
+                // 导航到发现页
+                navigateTo('discover');
+
+                // 更新结果数量
+                document.getElementById('results-count').textContent = `找到 ${response.total} 个匹配商机`;
+
+                // 显示结果
+                showSearchResults(response.results, 'search-results-container');
+
+                // 显示搜索结果区域
+                document.getElementById('search-results').classList.add('show');
+
+                console.log(`搜索完成: 找到 ${response.total} 个结果，耗时 ${response.query_time_ms}ms`);
+
+            } catch (error) {
+                console.error('搜索失败:', error);
+                alert('搜索失败，请稍后重试');
+            } finally {
+                // 恢复按钮状态
+                searchBtn.textContent = originalText;
+                searchBtn.disabled = false;
+            }
+        }
+
+        // Discover Page Search
+        const discoverSearchInput = document.getElementById('discover-search-input');
+        const discoverAiUnderstanding = document.getElementById('discover-ai-understanding');
+        const discoverAiTags = document.getElementById('discover-ai-tags');
+
+        discoverSearchInput.addEventListener('input', (e) => {
+            const value = e.target.value;
+            if (value.length > 10) {
+                const tags = parseDiscoverQuery(value);
+                discoverAiTags.innerHTML = tags.map(tag =>
+                    `<span class="ai-tag">${tag.key}：${tag.value}</span>`
+                ).join('');
+                discoverAiUnderstanding.classList.add('show');
+            } else {
+                discoverAiUnderstanding.classList.remove('show');
+            }
+        });
+
+        function parseDiscoverQuery(query) {
+            const tags = [];
+            if (query.includes('华东') || query.includes('上海') || query.includes('江苏') || query.includes('浙江')) {
+                tags.push({ key: '地区', value: '华东地区' });
+            }
+            if (query.includes('医疗')) tags.push({ key: '行业', value: '医疗信息化' });
+            if (query.includes('100') || query.includes('300')) tags.push({ key: '预算', value: '100-300万' });
+            return tags;
+        }
+
+        async function performDiscoverSearch() {
+            const query = discoverSearchInput.value;
+            if (query.length < 5) {
+                alert('请输入更详细的搜索描述');
+                return;
+            }
+
+            // 显示加载状态
+            const searchBtn = document.querySelector('#page-discover .search-btn');
+            const originalText = searchBtn.textContent;
+            searchBtn.textContent = '🔍 搜索中...';
+            searchBtn.disabled = true;
+
+            try {
+                // 调用API搜索
+                const response = await searchOpportunities(query);
+
+                // 显示AI理解
+                showAIUnderstanding(response.ai_understanding, 'discover-ai-tags');
+
+                // 更新结果数量
+                document.getElementById('results-count').textContent = `找到 ${response.total} 个匹配商机`;
+
+                // 显示结果
+                showSearchResults(response.results, 'search-results-container');
+
+                // 显示搜索结果区域
+                document.getElementById('search-results').classList.add('show');
+
+                console.log(`搜索完成: 找到 ${response.total} 个结果，耗时 ${response.query_time_ms}ms`);
+
+            } catch (error) {
+                console.error('搜索失败:', error);
+                alert('搜索失败，请稍后重试');
+            } finally {
+                // 恢复按钮状态
+                searchBtn.textContent = originalText;
+                searchBtn.disabled = false;
+            }
+        }
+
+        // View Toggle
+        document.querySelectorAll('.view-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.view-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+
+        // Time Selector
+        document.querySelectorAll('.time-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+            });
+        });
+
+        // Animate trend bars on scroll
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animation = 'growUp 0.6s ease forwards';
+                }
+            });
+        }, { threshold: 0.5 });
+
+        document.querySelectorAll('.trend-bar').forEach(bar => {
+            observer.observe(bar);
+        });
+    </script>
+</body>
+</html>

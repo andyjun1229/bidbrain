@@ -1,0 +1,1579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BidBrain | 智能商机发现中枢</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans+Display:wght@400;500;700&family=JetBrains+Mono:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+    <style>
+        @keyframes scanline {
+            0% { transform: translateY(-100vh); }
+            100% { transform: translateY(100vh); }
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; }
+            50% { opacity: 1; }
+        }
+        @keyframes glitch {
+            0% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+            100% { transform: translate(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes borderGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(6,182, 212, 0.3), inset 0 0 20px rgba(6, 182, 212, 0.1); }
+            50% { box-shadow: 0 0 40px rgba(6, 182, 212, 0.5), inset 0 0 30px rgba(6, 182, 212, 0.2); }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-5px); }
+        }
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        @keyframes rotateIn {
+            from { opacity: 0; transform: rotate(-10deg) scale(0.9); }
+            to { opacity: 1; transform: rotate(0) scale(1); }
+        }
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        @keyframes dataFlow {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        :root {
+            --bg-primary: #0a0e27;
+            --bg-secondary: #0f172a;
+            --bg-tertiary: #1e293b;
+            --accent-cyan: #06b6d4;
+            --accent-purple: #8b5cf6;
+            --accent-pink: #ec4899;
+            --accent-amber: #f59e0b;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border-cyan: rgba(6, 182, 212, 0.3);
+            --border-purple: rgba(139, 92, 246, 0.3);
+            --glow-cyan: 0 0 30px rgba(6, 182, 212, 0.4);
+            --glow-purple: 0 0 30px rgba(139, 92, 246, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'DM Sans Display', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Canvas Background */
+        #particleCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Scanline Effect */
+        .scanline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, rgba(6, 182, 212, 0.3), transparent);
+            animation: scanline 8s linear infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* Grid Pattern */
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(rgba(6, 182, 212, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(6, 182, 212, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Container */
+        .container {
+            position: relative;
+            z-index: 2;
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 0 40px;
+        }
+
+        /* Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px 0;
+            margin-bottom: 40px;
+            border-bottom: 1px solid var(--border-cyan);
+            animation: slideInLeft 0.8s ease;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .logo-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            animation: borderGlow 3s ease-in-out infinite;
+            box-shadow: 0 0 30px rgba(6, 182, 212, 0.5);
+        }
+
+        .logo-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.8em;
+            font-weight: 600;
+            letter-spacing: 2px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(6, 182, 212, 0.5);
+        }
+
+        .status-pills {
+            display: flex;
+            gap: 12px;
+            animation: slideInRight 0.8s ease;
+        }
+
+        .status-pill {
+            padding: 8px 16px;
+            background: rgba(6, 182, 212, 0.1);
+            border: 1px solid var(--border-cyan);
+            border-radius: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+            color: var(--accent-cyan);
+            animation: borderGlow 3s ease-in-out infinite;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        /* Left Panel */
+        .left-panel {
+            animation: slideInLeft 1s ease;
+        }
+
+        /* Right Panel */
+        .right-panel {
+            animation: slideInRight 1s ease;
+        }
+
+        /* Section */
+        .section {
+            margin-bottom: 40px;
+            animation: fadeInUp 0.8s ease backwards;
+        }
+
+        .section:nth-child(1) { animation-delay: 0.1s; }
+        .section:nth-child(2) { animation-delay: 0.2s; }
+        .section:nth-child(3) { animation-delay: 0.3s; }
+        .section:nth-child(4) { animation-delay: 0.4s; }
+
+        .section-title {
+            font-family: 'Press Start 2P', monospace;
+            font-size: 0.9em;
+            color: var(--accent-cyan);
+            margin-bottom: 25px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, var(--accent-cyan), transparent);
+        }
+
+        .section-title::before {
+            content: '◈';
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        /* Glass Card */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-cyan);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            position: relative;
+            overflow: hidden;
+            animation: borderGlow 4s ease-in-out infinite;
+            transition: all 0.3s;
+        }
+
+        .glass-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(6, 182, 212, 0.1), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(6, 182, 212, 0.3);
+        }
+
+        /* Auth Section */
+        .auth-input-group {
+            margin-bottom: 20px;
+        }
+
+        .auth-input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8em;
+            color: var(--accent-cyan);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .auth-input {
+            width: 100%;
+            padding: 15px 20px;
+            background: rgba(10, 14, 39, 0.6);
+            border: 1px solid var(--border-cyan);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-family: 'DM Sans Display', sans-serif;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .auth-input:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 20px rgba(6, 182, 212, 0.3);
+        }
+
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(6, 182, 212, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            color: white;
+            border: none;
+            box-shadow: 0 5px 20px rgba(6, 182, 212, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 40px rgba(6, 182, 212, 0.5);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--accent-cyan);
+            border: 1px solid var(--border-cyan);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(6, 182, 212, 0.1);
+            box-shadow: 0 5px 20px rgba(6, 182, 212, 0.2);
+        }
+
+        /* Search Section */
+        .search-container {
+            position: relative;
+        }
+
+        .search-input-wrapper {
+            position: relative;
+            display: flex;
+            gap: 15px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 18px 25px;
+            background: rgba(10, 14, 39, 0.6);
+            border: 2px solid var(--border-cyan);
+            border-radius: 15px;
+            color: var(--text-primary);
+            font-family: 'DM Sans Display', sans-serif;
+            font-size: 1.1em;
+            transition: all 0.3s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 30px rgba(6, 182, 212, 0.4);
+        }
+
+        .search-btn {
+            padding: 18px 30px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            border: none;
+            border-radius: 15px;
+            color: white;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .search-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 40px rgba(6, 182, 212, 0.5);
+        }
+
+        .quick-tags {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .quick-tag {
+            padding: 10px 20px;
+            background: rgba(139, 92, 246, 0.2);
+            border: 1px solid var(--border-purple);
+            border-radius: 25px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8em;
+            color: var(--accent-purple);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quick-tag:hover {
+            background: rgba(139, 92, 246, 0.3);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(139, 92, 246, 0.3);
+        }
+
+        /* Results */
+        .results-container {
+            max-height: 500px;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .results-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .results-container::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+        }
+
+        .results-container::-webkit-scrollbar-thumb {
+            background: var(--accent-cyan);
+            border-radius: 4px;
+        }
+
+        .result-card {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid var(--border-cyan);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            position: relative;
+            animation: fadeInUp 0.5s ease backwards;
+            transition: all 0.3s;
+        }
+
+        .result-card:hover {
+            transform: translateX(10px);
+            border-color: var(--accent-purple);
+            box-shadow: -5px 0 30px rgba(139, 92, 246, 0.3);
+        }
+
+        .result-card::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 4px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--accent-cyan), var(--accent-purple));
+            border-radius: 15px 0 0 15px;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .result-title {
+            font-size: 1.2em;
+            font-weight: 500;
+            color: var(--text-primary);
+            flex: 1;
+        }
+
+        .result-score {
+            padding: 8px 16px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            border-radius: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+            font-weight: 600;
+            color: white;
+        }
+
+        .result-meta {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .result-meta-item {
+            font-size: 0.9em;
+            color: var(--text-secondary);
+        }
+
+        .result-meta-value {
+            color: var(--accent-cyan);
+            font-weight: 500;
+        }
+
+        .result-reason {
+            padding: 12px 18px;
+            background: rgba(6, 182, 212, 0.1);
+            border-left: 3px solid var(--accent-cyan);
+            border-radius: 8px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+            color: var(--accent-cyan);
+            margin-top: 15px;
+        }
+
+        .result-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        /* User Profile */
+        .profile-display {
+            text-align: center;
+            padding: 20px;
+            background: rgba(10, 14, 39, 0.4);
+            border-radius: 15px;
+            margin-bottom: 25px;
+            animation: rotateIn 0.8s ease;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 15px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2em;
+            font-weight: bold;
+            animation: borderGlow 3s ease-in-out infinite;
+        }
+
+        .profile-name {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .profile-email {
+            font-size: 0.9em;
+            color: var(--text-secondary);
+        }
+
+        .profile-stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 20px 0;
+        }
+
+        .profile-stat {
+            text-align: center;
+        }
+
+        .profile-stat-value {
+            font-size: 2em;
+            font-weight: 700;
+            color: var(--accent-cyan);
+        }
+
+        .profile-stat-label {
+            font-size: 0.85em;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .preferences-section {
+            margin-top: 20px;
+        }
+
+        .preference-category {
+            margin-bottom: 20px;
+        }
+
+        .preference-category-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+            color: var(--accent-purple);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        .preference-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .preference-tag {
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .preference-tag.region {
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: var(--accent-amber);
+        }
+
+        .preference-tag.industry {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: var(--accent-cyan);
+        }
+
+        .preference-tag.purchaser {
+            background: rgba(139, 92, 246, 0.15);
+            border: 1px solid rgba(139, 92, 246, 0.3);
+            color: var(--accent-purple);
+        }
+
+        /* Loading State */
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid var(--border-cyan);
+            border-top-color: var(--accent-cyan);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .loading-text {
+            margin-top: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent-cyan);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Hidden */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Auth Status Banner */
+        .auth-banner {
+            padding: 15px 25px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9em;
+            animation: slideInLeft 0.8s ease;
+        }
+
+        .auth-banner.authenticated {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            color: var(--accent-cyan);
+        }
+
+        .auth-banner.unauthenticated {
+            background: rgba(245, 158, 11, 0.15);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            color: var(--accent-amber);
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .stat-box {
+            background: rgba(10, 14, 39, 0.6);
+            border: 1px solid var(--border-cyan);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--accent-cyan);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-purple);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 20px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 20px;
+            }
+
+            .section-title {
+                font-size: 0.8em;
+            }
+        }
+
+        /* Code Font for technical elements */
+        code {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .terminal-text {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9em;
+            color: var(--accent-cyan);
+        }
+
+        /* Data visualization style for AI understanding */
+        .ai-understanding {
+            padding: 15px;
+            background: rgba(6, 182, 212, 0.05);
+            border-left: 2px solid var(--accent-cyan);
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85em;
+        }
+
+        .ai-understanding-item {
+            margin: 8px 0;
+            color: var(--accent-cyan);
+        }
+
+        /* Utility classes */
+        .text-accent { color: var(--accent-cyan); }
+        .text-purple { color: var(--accent-purple); }
+        .text-pink { color: var(--accent-pink); }
+        .text-muted { color: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <!-- Background Elements -->
+    <div class="grid-bg"></div>
+    <canvas id="particleCanvas"></canvas>
+    <div class="scanline"></div>
+
+    <!-- Main Container -->
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">🧠</div>
+                <div class="logo-text">BidBrain</div>
+            </div>
+            <div class="status-pills">
+                <div class="status-pill">● SYSTEM ONLINE</div>
+                <div class="status-pill">v2.2.0</div>
+            </div>
+        </header>
+
+        <!-- Auth Banner -->
+        <div id="authBanner" class="auth-banner unauthenticated">
+            未登录 • 请登录以获取完整功能
+        </div>
+
+        <!-- Authenticated User Section -->
+        <div id="userSection" class="hidden">
+            <div class="profile-display">
+                <div class="profile-avatar" id="userAvatar">?</div>
+                <div class="profile-name" id="userName">-</div>
+                <div class="profile-email" id="userEmail">-</div>
+                <div class="profile-stats">
+                    <div class="profile-stat">
+                        <div class="profile-stat-value" id="statSearches">0</div>
+                        <div class="profile-stat-label">搜索</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="profile-stat-value" id="statAdds">0</div>
+                        <div class="profile-stat-label">添加</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Left Panel -->
+            <div class="left-panel">
+                <!-- Auth Card -->
+                <div class="glass-card" id="authCard">
+                    <div class="section-title">
+                        ◈ 身份验证
+                    </div>
+
+                    <div id="loginForm">
+                        <div class="auth-input-group">
+                            <label>用户名 / 邮箱</label>
+                            <input type="text" id="loginUsername" class="auth-input" placeholder="输入用户名" value="demo">
+                        </div>
+                        <div class="auth-input-group">
+                            <label>密码</label>
+                            <input type="password" id="loginPassword" class="auth-input" placeholder="输入密码" value="demo123">
+                        </div>
+                        <button class="btn btn-primary" onclick="login()">进入系统 →</button>
+                        <button class="btn btn-secondary" onclick="toggleAuthForm()">注册账户</button>
+                    </div>
+
+                    <div id="registerForm" class="hidden">
+                        <div class="auth-input-group">
+                            <label>邮箱地址</label>
+                            <input type="email" id="regEmail" class="auth-input" placeholder="your@email.com">
+                        </div>
+                        <div class="auth-input-group">
+                            <label>用户名</label>
+                            <input type="text" id="regUsername" class="auth-input" placeholder="选择用户名">
+                        </div>
+                        <div class="auth-input-group">
+                            <label>密码</label>
+                            <input type="password" id="regPassword" class="auth-input" placeholder="至少6位字符">
+                        </div>
+                        <div class="auth-input-group">
+                            <label>公司名称（可选）</label>
+                            <input type="text" id="regCompany" class="auth-input" placeholder="公司名称">
+                        </div>
+                        <button class="btn btn-primary" onclick="register()">创建账户 →</button>
+                        <button class="btn btn-secondary" onclick="toggleAuthForm()">← 返回</button>
+                    </div>
+                </div>
+
+                <!-- Profile Card (hidden until logged in) -->
+                <div class="glass-card hidden" id="profileCard">
+                    <div class="section-title">
+                        ◈ 用户画像
+                    </div>
+
+                    <div id="profileContent"></div>
+                </div>
+            </div>
+
+            <!-- Right Panel -->
+            <div class="right-panel">
+                <!-- Search Section -->
+                <div class="section glass-card">
+                    <div class="section-title">
+                        ◈ AI智能搜索
+                    </div>
+
+                    <div class="search-container">
+                        <div class="search-input-wrapper">
+                            <input type="text" id="searchQuery" class="search-input" placeholder="输入搜索查询...">
+                            <button class="search-btn" onclick="search()">搜索</button>
+                        </div>
+
+                        <div class="quick-tags">
+                            <span class="quick-tag" onclick="quickSearch('华东地区的智慧城市项目')">🌆 华东智慧城市</span>
+                            <span class="quick-tag" onclick="quickSearch('300万左右的医疗信息化项目')">💉 300万医疗</span>
+                            <span class="quick-tag" onclick="quickSearch('广东的政府项目')">🏛️ 广东政府项目</span>
+                            <span class="quick-tag" onclick="quickSearch('智慧教育')">📚 智慧教育</span>
+                        </div>
+
+                        <div id="searchResults"></div>
+                    </div>
+                </div>
+
+                <!-- Results Section -->
+                <div class="section hidden" id="resultsSection">
+                    <div class="section-title">
+                        ◈ 搜索结果
+                    </div>
+                    <div class="results-container" id="resultsList"></div>
+                </div>
+
+                <!-- Recommendations Section -->
+                <div class="section glass-card">
+                    <div class="section-title">
+                        ◈ 智能推荐
+                    </div>
+
+                    <p class="terminal-text">基于你的搜索历史和偏好，AI会持续优化推荐</p>
+                    <button class="btn btn-primary" onclick="getRecommendations()" id="recBtn">获取推荐 →</button>
+
+                    <div id="recommendationResults"></div>
+                </div>
+
+                <!-- Similar Opportunities -->
+                <div class="section glass-card">
+                    <div class="section-title">
+                        ◈ 相似商机
+                    </div>
+
+                    <div class="auth-input-group">
+                        <label>输入商机ID (1-10)</label>
+                        <div class="search-input-wrapper">
+                            <input type="number" id="similarOppId" class="auth-input" min="1" max="10" value="2">
+                            <button class="search-btn" onclick="getSimilar()">查找</button>
+                        </div>
+                    </div>
+
+                    <div id="similarResults"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Stats -->
+        <div class="section glass-card" style="margin-top: 40px;">
+            <div class="section-title">
+                ◈ 系统数据
+            </div>
+            <div class="stats-grid" id="statsGrid">
+                <div class="stat-box">
+                    <div class="stat-value" id="totalOpps">-</div>
+                    <div class="stat-label">商机总数</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="totalUsers">-</div>
+                    <div class="stat-label">注册用户</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer style="text-align: center; margin-top: 40px; padding: 20px; border-top: 1px solid var(--border-cyan);">
+            <p class="terminal-text" style="color: var(--text-muted); font-size: 0.85em;">
+                BidBrain Phase 2.2 • 智能商机发现平台
+            </p>
+            <p style="margin-top: 10px;">
+                <a href="http://localhost:8000/docs" target="_blank" style="color: var(--accent-cyan); text-decoration: none;">API 文档</a>
+            </p>
+        </footer>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000';
+        let authToken = null;
+        let currentUser = null;
+
+        // ============== Particle System ==============
+        const canvas = document.getElementById('particleCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let animationId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class Particle {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.radius = Math.random() * 2;
+                this.opacity = Math.random() * 0.5 + 0.1;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x < 0 || this.x > canvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > canvas.height) this.vy *= -1;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(6, 182, 212, ${this.opacity})`;
+                ctx.fill();
+            }
+        }
+
+        function initParticles() {
+            particles = [];
+            for (let i = 0; i < 80; i++) {
+                particles.push(new Particle());
+            }
+        }
+
+        function animateParticles() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+
+            // Draw connections
+            particles.forEach((p1, i) => {
+                particles.slice(i + 1).forEach(p2 => {
+                    const dx = p1.x - p2.x;
+                    const dy = p1.y - p2.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < 100) {
+                        ctx.beginPath();
+                        ctx.moveTo(p1.x, p1.y);
+                        ctx.lineTo(p2.x, p2.y);
+                        ctx.strokeStyle = `rgba(6, 182, 212, ${0.1 * (1 - distance / 100)})`;
+                        ctx.stroke();
+                    }
+                });
+            });
+
+            animationId = requestAnimationFrame(animateParticles);
+        }
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            initParticles();
+        });
+
+        resizeCanvas();
+        initParticles();
+        animateParticles();
+
+        // ============== API Functions ==============
+        async function apiCall(endpoint, options = {}) {
+            const headers = { 'Content-Type': 'application/json' };
+            if (authToken) {
+                headers['Authorization'] = `Bearer ${authToken}`;
+            }
+
+            const response = await fetch(`${API_BASE}${endpoint}`, {
+                ...options,
+                headers
+            });
+
+            if (!response.ok) {
+                throw new Error(`API Error: ${response.status}`);
+            }
+
+            return await response.json();
+        }
+
+        // ============== Auth Functions ==============
+        function showAuthenticatedUI() {
+            document.getElementById('authBanner').className = 'auth-banner authenticated';
+            document.getElementById('authBanner').innerHTML = '✅ 已认证 • 系统在线';
+            document.getElementById('authCard').classList.add('hidden');
+            document.getElementById('profileCard').classList.remove('hidden');
+            document.getElementById('userSection').classList.remove('hidden');
+
+            document.getElementById('userName').textContent = currentUser.username;
+            document.getElementById('userEmail').textContent = currentUser.email;
+            document.getElementById('userAvatar').textContent = currentUser.username.charAt(0).toUpperCase();
+        }
+
+        function showUnauthenticatedUI() {
+            document.getElementById('authBanner').className = 'auth-banner unauthenticated';
+            document.getElementById('authBanner').innerHTML = '未登录 • 请登录以获取完整功能';
+            document.getElementById('authCard').classList.remove('hidden');
+            document.getElementById('profileCard').classList.add('hidden');
+            document.getElementById('userSection').classList.add('hidden');
+        }
+
+        async function login() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const data = await apiCall('/api/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify({ username, password })
+                });
+
+                if (data.success) {
+                    authToken = data.data.access_token;
+                    localStorage.setItem('bidbrain_token', authToken);
+                    currentUser = data.data.user;
+                    showAuthenticatedUI();
+                    await loadProfile();
+                    showNotification('登录成功！欢迎回来', 'success');
+                }
+            } catch (err) {
+                showNotification('登录失败：' + err.message, 'error');
+            }
+        }
+
+        async function register() {
+            const email = document.getElementById('regEmail').value;
+            const username = document.getElementById('regUsername').value;
+            const password = document.getElementById('regPassword').value;
+            const company = document.getElementById('regCompany').value;
+
+            try {
+                const data = await apiCall('/api/auth/register', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        email,
+                        username,
+                        password,
+                        company_name: company
+                    })
+                });
+
+                if (data.success) {
+                    authToken = data.data.access_token;
+                    localStorage.setItem('bidbrain_token', authToken);
+                    currentUser = data.data.user;
+                    showAuthenticatedUI();
+                    showNotification('注册成功！欢迎加入BidBrain', 'success');
+                }
+            } catch (err) {
+                showNotification('注册失败：' + err.message, 'error');
+            }
+        }
+
+        function toggleAuthForm() {
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+
+            if (loginForm.classList.contains('hidden')) {
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+            } else {
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+            }
+        }
+
+        // ============== Search Functions ==============
+        async function search() {
+            const query = document.getElementById('searchQuery').value.trim();
+            if (!query) {
+                showNotification('请输入搜索内容', 'warning');
+                return;
+            }
+
+            showLoading('searchResults', 'AI正在分析你的需求...');
+
+            try {
+                const data = await apiCall('/api/search', {
+                    method: 'POST',
+                    body: JSON.stringify({ query })
+                });
+
+                hideLoading('searchResults');
+                displaySearchResults(data);
+            } catch (err) {
+                hideLoading('searchResults');
+                showNotification('搜索失败：' + err.message, 'error');
+            }
+        }
+
+        function quickSearch(query) {
+            document.getElementById('searchQuery').value = query;
+            search();
+        }
+
+        function displaySearchResults(data) {
+            const container = document.getElementById('searchResults');
+            const resultsSection = document.getElementById('resultsSection');
+            const resultsList = document.getElementById('resultsList');
+
+            resultsSection.classList.remove('hidden');
+
+            // AI Understanding Display
+            let aiHtml = '<div class="ai-understanding">';
+            aiHtml += `<div class="ai-understanding-item">▸ AI理解：识别地区 [${data.ai_understanding.regions.join(', ')}]</div>`;
+            aiHtml += `<div class="ai-understanding-item">▸ AI理解：识别行业 [${data.ai_understanding.industries.join(', ')}]</div>`;
+            aiHtml += `<div class="ai-understanding-item">▸ AI置信度：${(data.ai_understanding.confidence * 100).toFixed(0)}%</div>`;
+            aiHtml += '</div>';
+
+            container.innerHTML = aiHtml;
+
+            // Results
+            if (data.results.length === 0) {
+                resultsList.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 40px;">未找到匹配的商机</p>';
+                return;
+            }
+
+            let html = '';
+            data.results.forEach((item, index) => {
+                const delay = index * 0.1;
+                html += `
+                    <div class="result-card" style="animation-delay: ${delay}s">
+                        <div class="result-header">
+                            <div class="result-title">${item.opportunity.title}</div>
+                            <div class="result-score">${(item.score * 100).toFixed(0)}%</div>
+                        </div>
+                        <div class="result-meta">
+                            <div class="result-meta-item">📍 ${item.opportunity.region}</div>
+                            <div class="result-meta-item">🏭 ${item.opportunity.industry}</div>
+                            <div class="result-meta-item">💰 ${(item.opportunity.budget / 10000).toFixed(0)}万</div>
+                        </div>
+                        <div class="result-reason">
+                            ${item.reason}
+                        </div>
+                        <div class="result-actions">
+                            <button class="btn btn-primary" onclick="addToPool(${item.opportunity.id})">
+                                + 添加到机会池
+                            </button>
+                            <button class="btn btn-secondary" onclick="viewDetails(${item.opportunity.id})">
+                                查看详情
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            resultsList.innerHTML = html;
+        }
+
+        async function addToPool(oppId) {
+            if (!authToken) {
+                showNotification('请先登录', 'warning');
+                return;
+            }
+
+            try {
+                const data = await apiCall('/api/opportunity-pool/add', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                        opportunity_id: oppId,
+                        notes: '通过Web界面添加',
+                        status: 'new'
+                    })
+                });
+
+                if (data.success) {
+                    showNotification('已添加到机会池！', 'success');
+                    loadProfile();
+                }
+            } catch (err) {
+                showNotification('添加失败：' + err.message, 'error');
+            }
+        }
+
+        async function viewDetails(oppId) {
+            showNotification(`正在加载商机 ${oppId} 的详细信息...`, 'info');
+            // 实现查看详情逻辑
+        }
+
+        // ============== Recommendations ==============
+        async function getRecommendations() {
+            if (!authToken) {
+                showNotification('请先登录', 'warning');
+                return;
+            }
+
+            showLoading('recommendationResults', 'AI正在生成个性化推荐...');
+
+            try {
+                const data = await apiCall('/api/recommendations/daily?limit=5');
+
+                hideLoading('recommendationResults');
+                displayRecommendations(data);
+            } catch (err) {
+                hideLoading('recommendationResults');
+                showNotification('获取推荐失败：' + err.message, 'error');
+            }
+        }
+
+        function displayRecommendations(data) {
+            const container = document.getElementById('recommendationResults');
+
+            if (!data.data || data.data.recommendations.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 40px;">暂无推荐数据，请先进行搜索</p>';
+                return;
+            }
+
+            let html = '';
+            data.data.recommendations.forEach((item, index) => {
+                const delay = index * 0.1;
+                html += `
+                    <div class="result-card" style="animation-delay: ${delay}s">
+                        <div class="result-header">
+                            <div class="result-title">${item.opportunity.title}</div>
+                            <div class="result-score" style="background: linear-gradient(135deg, var(--accent-purple), var(--accent-pink));">
+                                ${(item.score * 100).toFixed(0)}%
+                            </div>
+                        </div>
+                        <div class="result-meta">
+                            <div class="result-meta-item">📍 ${item.opportunity.region || '-'}</div>
+                            <div class="result-meta-item">🏭 ${item.opportunity.industry || '-'}</div>
+                            <div class="result-meta-item">💰 ${((item.opportunity.budget || 0) / 10000).toFixed(0)}万</div>
+                        </div>
+                        <div class="result-reason">
+                            ${item.reason} (${item.recommendation_type})
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        // ============== User Profile ==============
+        async function loadProfile() {
+            if (!authToken) return;
+
+            try {
+                const data = await apiCall('/api/recommendations/profile');
+                displayProfile(data.data);
+            } catch (err) {
+                console.error('Load profile error:', err);
+            }
+        }
+
+        function displayProfile(profile) {
+            const container = document.getElementById('profileContent');
+            const p = profile;
+
+            // Update stats
+            document.getElementById('statSearches').textContent = p.stats.total_searches;
+            document.getElementById('statAdds').textContent = p.stats.total_adds;
+
+            let html = '';
+
+            // Regions
+            html += '<div class="preference-category">';
+            html += '<div class="preference-category-title">◈ 地区偏好</div>';
+            if (p.preferences.regions && p.preferences.regions.length > 0) {
+                html += '<div class="preference-tags">';
+                p.preferences.regions.forEach(tag => {
+                    html += `<span class="preference-tag region">${tag.value} (${(tag.weight * 100).toFixed(0)}%)</span>`;
+                });
+                html += '</div>';
+            } else {
+                html += '<p class="text-muted">暂无数据</p>';
+            }
+            html += '</div>';
+
+            // Industries
+            html += '<div class="preference-category">';
+            html += '<div class="preference-category-title">◈ 行业偏好</div>';
+            if (p.preferences.industries && p.preferences.industries.length > 0) {
+                html += '<div class="preference-tags">';
+                p.preferences.industries.forEach(tag => {
+                    html += `<span class="preference-tag industry">${tag.value} (${(tag.weight * 100).toFixed(0)}%)</span>`;
+                });
+                html += '</div>';
+            } else {
+                html += '<p class="text-muted">暂无数据</p>';
+            }
+            html += '</div>';
+
+            // Purchaser Types
+            html += '<div class="preference-category">';
+            html += '<div class="preference-category-title">◈ 采购方偏好</div>';
+            if (p.preferences.purchaser_types && p.preferences.purchaser_types.length > 0) {
+                html += '<div class="preference-tags">';
+                p.preferences.purchaser_types.forEach(tag => {
+                    html += `<span class="preference-tag purchaser">${tag.value} (${(tag.weight * 100).toFixed(0)}%)</span>`;
+                });
+                html += '</div>';
+            } else {
+                html += '<p class="text-muted">暂无数据</p>';
+            }
+            html += '</div>';
+
+            container.innerHTML = html;
+        }
+
+        // ============== Similar Opportunities ==============
+        async function getSimilar() {
+            const oppId = document.getElementById('similarOppId').value;
+            const container = document.getElementById('similarResults');
+
+            showLoading('similarResults', 'AI正在分析相似商机...');
+
+            try {
+                const data = await apiCall(`/api/recommendations/similar/${oppId}?limit=3`);
+
+                hideLoading('similarResults');
+
+                if (data.data.similar.length === 0) {
+                    container.innerHTML = '<p style="text-align: center; color: var(--text-muted); padding: 40px;">未找到相似商机</p>';
+                    return;
+                }
+
+                let html = '';
+                data.data.similar.forEach((item, index) => {
+                    html += `
+                        <div class="result-card">
+                            <div class="result-header">
+                                <div class="result-title">${item.opportunity.title}</div>
+                                <div class="result-score" style="background: linear-gradient(135deg, var(--accent-amber), var(--accent-pink));">
+                                    ${(item.similarity * 100).toFixed(0)}%
+                                </div>
+                            </div>
+                            <div class="result-meta">
+                                <div class="result-meta-item">📍 ${item.opportunity.region}</div>
+                                <div class="result-meta-item">🏭 ${item.opportunity.industry}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                container.innerHTML = html;
+            } catch (err) {
+                hideLoading('similarResults');
+                showNotification('查找失败：' + err.message, 'error');
+            }
+        }
+
+        // ============== Stats ==============
+        async function loadStats() {
+            try {
+                const data = await apiCall('/api/stats');
+
+                document.getElementById('totalOpps').textContent = data.total_opportunities;
+                document.getElementById('totalUsers').textContent = data.total_users;
+            } catch (err) {
+                console.error('Load stats error:', err);
+            }
+        }
+
+        // ============== Utility Functions ==============
+        function showLoading(containerId, message) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = `
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <div class="loading-text">${message}</div>
+                </div>
+            `;
+        }
+
+        function hideLoading(containerId) {
+            const container = document.getElementById(containerId);
+            const loading = container.querySelector('.loading');
+            if (loading) {
+                loading.remove();
+            }
+        }
+
+        function showNotification(message, type = 'info') {
+            const colors = {
+                success: 'rgba(16, 185, 129, 0.9)',
+                error: 'rgba(239, 68, 68, 0.9)',
+                warning: 'rgba(245, 158, 11, 0.9)',
+                info: 'rgba(6, 182, 212, 0.9)'
+            };
+
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 20px 30px;
+                background: rgba(10, 14, 39, 0.95);
+                backdrop-filter: blur(20px);
+                border: 1px solid ${colors[type]};
+                border-radius: 12px;
+                color: ${colors[type]};
+                font-family: 'JetBrains Mono', monospace;
+                font-size: 0.9em;
+                z-index: 1000;
+                animation: slideInRight 0.3s ease;
+            `;
+            notification.textContent = message;
+
+            document.body.appendChild(notification);
+
+            setTimeout(() => {
+                notification.style.animation = 'slideInRight 0.3s ease reverse';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+        }
+
+        // ============== Initialization ==============
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check for saved token
+            const savedToken = localStorage.getItem('bidbrain_token');
+            if (savedToken) {
+                authToken = savedToken;
+                verifyToken();
+            }
+
+            // Load stats
+            loadStats();
+
+            // Add keyboard shortcuts
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && e.target.id === 'searchQuery') {
+                    search();
+                }
+            });
+        });
+
+        async function verifyToken() {
+            try {
+                const data = await apiCall('/api/auth/me');
+                currentUser = data.data;
+                showAuthenticatedUI();
+                loadProfile();
+            } catch (err) {
+                localStorage.removeItem('bidbrain_token');
+                authToken = null;
+                showUnauthenticatedUI();
+            }
+        }
+    </script>
+</body>
+</html>
